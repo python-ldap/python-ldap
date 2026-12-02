@@ -1377,8 +1377,12 @@ class ReconnectLDAPObject(SimpleLDAPObject):
             return func(self, *args, **kwargs)
 
     def set_option(self, option: int, invalue: Any) -> Any:
-        response = SimpleLDAPObject.set_option(self, option, invalue)
-        self._options.append((option, invalue))
+        self._reconnect_lock.acquire()
+        try:   
+            response = SimpleLDAPObject.set_option(self, option, invalue)
+            self._options.append((option, invalue))
+        finally:
+            self._reconnect_lock.release()
         return response
 
     # FIXME: The following method signatures could match the SimpleLDAPObject counterpart?
