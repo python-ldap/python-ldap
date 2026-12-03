@@ -87,8 +87,8 @@ LDAP_F(int) ldap_pvt_put_filter LDAP_P((BerElement * ber, const char *str));
 PYLDAP_FUNC(PyObject *) LDAPerror_TypeError(const char *, PyObject *);
 
 /* *** berval *** */
-PYLDAP_FUNC(PyObject *) LDAPberval_to_object(const struct berval *bv);
-PYLDAP_FUNC(PyObject *) LDAPberval_to_unicode_object(const struct berval *bv);
+PYLDAP_FUNC(PyObject *) LDAPberval_to_object(void *ptr);
+PYLDAP_FUNC(PyObject *) LDAPberval_to_unicode_object(void *ptr);
 
 /* *** constants *** */
 PYLDAP_FUNC(int) LDAPMod_init_constants(PyObject *m);

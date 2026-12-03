@@ -35,7 +35,7 @@ newLDAPObject(PyObject *m, LDAP *l)
 
 // Py_TPFLAGS_DISALLOW_INSTANTIATION was introduced in 3.10.
 static PyObject *
-l_ldap_new(PyObject *type, PyObject *args, PyObject *kwargs)
+l_ldap_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
 {
     PyErr_SetString(PyExc_TypeError, "cannot create 'LDAP' instances");
     return NULL;
@@ -392,8 +392,9 @@ free_attrs(char ***attrsp)
 /* ldap_unbind_ext */
 
 static PyObject *
-l_ldap_unbind_ext(LDAPObject *self, PyObject *args)
+l_ldap_unbind_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     PyObject *serverctrls = Py_None;
     PyObject *clientctrls = Py_None;
     LDAPControl **server_ldcs = NULL;
@@ -437,8 +438,9 @@ l_ldap_unbind_ext(LDAPObject *self, PyObject *args)
 /* ldap_abandon_ext */
 
 static PyObject *
-l_ldap_abandon_ext(LDAPObject *self, PyObject *args)
+l_ldap_abandon_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     int msgid;
     PyObject *serverctrls = Py_None;
     PyObject *clientctrls = Py_None;
@@ -482,8 +484,9 @@ l_ldap_abandon_ext(LDAPObject *self, PyObject *args)
 /* ldap_add_ext */
 
 static PyObject *
-l_ldap_add_ext(LDAPObject *self, PyObject *args)
+l_ldap_add_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *dn;
     PyObject *modlist;
     PyObject *serverctrls = Py_None;
@@ -537,8 +540,9 @@ l_ldap_add_ext(LDAPObject *self, PyObject *args)
 /* ldap_simple_bind */
 
 static PyObject *
-l_ldap_simple_bind(LDAPObject *self, PyObject *args)
+l_ldap_simple_bind(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *who;
     int msgid;
     int ldaperror;
@@ -684,8 +688,9 @@ py_ldap_sasl_interaction(LDAP *ld, unsigned flags, void *defaults, void *in)
 }
 
 static PyObject *
-l_ldap_sasl_bind_s(LDAPObject *self, PyObject *args)
+l_ldap_sasl_bind_s(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     const char *dn;
     const char *mechanism;
     struct berval cred;
@@ -738,8 +743,9 @@ l_ldap_sasl_bind_s(LDAPObject *self, PyObject *args)
 }
 
 static PyObject *
-l_ldap_sasl_interactive_bind_s(LDAPObject *self, PyObject *args)
+l_ldap_sasl_interactive_bind_s(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *c_mechanism;
     char *who;
 
@@ -814,8 +820,9 @@ l_ldap_sasl_interactive_bind_s(LDAPObject *self, PyObject *args)
 /* ldap_cancel */
 
 static PyObject *
-l_ldap_cancel(LDAPObject *self, PyObject *args)
+l_ldap_cancel(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     int msgid;
     int cancelid;
     PyObject *serverctrls = Py_None;
@@ -862,8 +869,9 @@ l_ldap_cancel(LDAPObject *self, PyObject *args)
 /* ldap_compare_ext */
 
 static PyObject *
-l_ldap_compare_ext(LDAPObject *self, PyObject *args)
+l_ldap_compare_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *dn, *attr;
     PyObject *serverctrls = Py_None;
     PyObject *clientctrls = Py_None;
@@ -913,8 +921,9 @@ l_ldap_compare_ext(LDAPObject *self, PyObject *args)
 /* ldap_delete_ext */
 
 static PyObject *
-l_ldap_delete_ext(LDAPObject *self, PyObject *args)
+l_ldap_delete_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *dn;
     PyObject *serverctrls = Py_None;
     PyObject *clientctrls = Py_None;
@@ -959,8 +968,9 @@ l_ldap_delete_ext(LDAPObject *self, PyObject *args)
 /* ldap_modify_ext */
 
 static PyObject *
-l_ldap_modify_ext(LDAPObject *self, PyObject *args)
+l_ldap_modify_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *dn;
     PyObject *modlist;
     PyObject *serverctrls = Py_None;
@@ -1015,8 +1025,9 @@ l_ldap_modify_ext(LDAPObject *self, PyObject *args)
 /* ldap_rename */
 
 static PyObject *
-l_ldap_rename(LDAPObject *self, PyObject *args)
+l_ldap_rename(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *dn, *newrdn;
     char *newSuperior = NULL;
     int delold = 1;
@@ -1063,8 +1074,9 @@ l_ldap_rename(LDAPObject *self, PyObject *args)
 /* ldap_result4 */
 
 static PyObject *
-l_ldap_result4(LDAPObject *self, PyObject *args)
+l_ldap_result4(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     int msgid = LDAP_RES_ANY;
     int all = 1;
     double timeout = -1.0;
@@ -1189,8 +1201,9 @@ l_ldap_result4(LDAPObject *self, PyObject *args)
 /* ldap_search_ext */
 
 static PyObject *
-l_ldap_search_ext(LDAPObject *self, PyObject *args)
+l_ldap_search_ext(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *base;
     int scope;
     char *filter;
@@ -1263,8 +1276,9 @@ l_ldap_search_ext(LDAPObject *self, PyObject *args)
 /* ldap_whoami_s (available since OpenLDAP 2.1.13) */
 
 static PyObject *
-l_ldap_whoami_s(LDAPObject *self, PyObject *args)
+l_ldap_whoami_s(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     PyObject *serverctrls = Py_None;
     PyObject *clientctrls = Py_None;
     LDAPControl **server_ldcs = NULL;
@@ -1317,8 +1331,9 @@ l_ldap_whoami_s(LDAPObject *self, PyObject *args)
 /* ldap_start_tls_s */
 
 static PyObject *
-l_ldap_start_tls_s(LDAPObject *self, PyObject *args)
+l_ldap_start_tls_s(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     int ldaperror;
 
     if (!PyArg_ParseTuple(args, ":start_tls_s"))
@@ -1343,8 +1358,9 @@ l_ldap_start_tls_s(LDAPObject *self, PyObject *args)
 /* ldap_set_option */
 
 static PyObject *
-l_ldap_set_option(LDAPObject *self, PyObject *args)
+l_ldap_set_option(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     PyObject *value;
     int option;
 
@@ -1360,8 +1376,9 @@ l_ldap_set_option(LDAPObject *self, PyObject *args)
 /* ldap_get_option */
 
 static PyObject *
-l_ldap_get_option(LDAPObject *self, PyObject *args)
+l_ldap_get_option(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     int option;
 
     if (!PyArg_ParseTuple(args, "i:get_option", &option))
@@ -1374,8 +1391,9 @@ l_ldap_get_option(LDAPObject *self, PyObject *args)
 /* ldap_passwd */
 
 static PyObject *
-l_ldap_passwd(LDAPObject *self, PyObject *args)
+l_ldap_passwd(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     struct berval user;
     Py_ssize_t user_len;
     struct berval oldpw;
@@ -1432,8 +1450,9 @@ l_ldap_passwd(LDAPObject *self, PyObject *args)
 /* ldap_extended_operation */
 
 static PyObject *
-l_ldap_extended_operation(LDAPObject *self, PyObject *args)
+l_ldap_extended_operation(PyObject *op, PyObject *args)
 {
+    LDAPObject *self = (LDAPObject *)op;
     char *reqoid = NULL;
     struct berval reqvalue = {0, NULL};
     PyObject *serverctrls = Py_None;
@@ -1482,12 +1501,15 @@ l_ldap_extended_operation(LDAPObject *self, PyObject *args)
 /* ldap_connect */
 
 static PyObject *
-l_ldap_connect(LDAPObject *self, PyObject Py_UNUSED(args))
+l_ldap_connect(PyObject *op, PyObject *Py_UNUSED(args))
 {
 #if LDAP_VENDOR_VERSION >= 20500
+    LDAPObject *self = (LDAPObject *)op;
     int ldaperror;
 
     if (LDAPMod_version_info.ldapai_vendor_version < 20500)
+#else
+    (void)op;
 #endif
     {
         PyErr_SetString(PyExc_NotImplementedError, "loaded libldap doesn't support this feature");
@@ -1513,33 +1535,34 @@ l_ldap_connect(LDAPObject *self, PyObject Py_UNUSED(args))
 
 /* methods */
 static PyMethodDef l_ldap_methods[] = {
-    {"unbind_ext", (PyCFunction)l_ldap_unbind_ext, METH_VARARGS},
-    {"abandon_ext", (PyCFunction)l_ldap_abandon_ext, METH_VARARGS},
-    {"add_ext", (PyCFunction)l_ldap_add_ext, METH_VARARGS},
-    {"simple_bind", (PyCFunction)l_ldap_simple_bind, METH_VARARGS},
+    {"unbind_ext", l_ldap_unbind_ext, METH_VARARGS},
+    {"abandon_ext", l_ldap_abandon_ext, METH_VARARGS},
+    {"add_ext", l_ldap_add_ext, METH_VARARGS},
+    {"simple_bind", l_ldap_simple_bind, METH_VARARGS},
 #ifdef HAVE_SASL
-    {"sasl_interactive_bind_s", (PyCFunction)l_ldap_sasl_interactive_bind_s, METH_VARARGS},
-    {"sasl_bind_s", (PyCFunction)l_ldap_sasl_bind_s, METH_VARARGS},
+    {"sasl_interactive_bind_s", l_ldap_sasl_interactive_bind_s, METH_VARARGS},
+    {"sasl_bind_s", l_ldap_sasl_bind_s, METH_VARARGS},
 #endif
-    {"compare_ext", (PyCFunction)l_ldap_compare_ext, METH_VARARGS},
-    {"delete_ext", (PyCFunction)l_ldap_delete_ext, METH_VARARGS},
-    {"modify_ext", (PyCFunction)l_ldap_modify_ext, METH_VARARGS},
-    {"rename", (PyCFunction)l_ldap_rename, METH_VARARGS},
-    {"result4", (PyCFunction)l_ldap_result4, METH_VARARGS},
-    {"search_ext", (PyCFunction)l_ldap_search_ext, METH_VARARGS},
+    {"compare_ext", l_ldap_compare_ext, METH_VARARGS},
+    {"delete_ext", l_ldap_delete_ext, METH_VARARGS},
+    {"modify_ext", l_ldap_modify_ext, METH_VARARGS},
+    {"rename", l_ldap_rename, METH_VARARGS},
+    {"result4", l_ldap_result4, METH_VARARGS},
+    {"search_ext", l_ldap_search_ext, METH_VARARGS},
 #ifdef HAVE_TLS
-    {"start_tls_s", (PyCFunction)l_ldap_start_tls_s, METH_VARARGS},
+    {"start_tls_s", l_ldap_start_tls_s, METH_VARARGS},
 #endif
-    {"whoami_s", (PyCFunction)l_ldap_whoami_s, METH_VARARGS},
-    {"passwd", (PyCFunction)l_ldap_passwd, METH_VARARGS},
-    {"set_option", (PyCFunction)l_ldap_set_option, METH_VARARGS},
-    {"get_option", (PyCFunction)l_ldap_get_option, METH_VARARGS},
+    {"whoami_s", l_ldap_whoami_s, METH_VARARGS},
+    {"passwd", l_ldap_passwd, METH_VARARGS},
+    {"set_option", l_ldap_set_option, METH_VARARGS},
+    {"get_option", l_ldap_get_option, METH_VARARGS},
 #ifdef LDAP_API_FEATURE_CANCEL
-    {"cancel", (PyCFunction)l_ldap_cancel, METH_VARARGS},
+    {"cancel", l_ldap_cancel, METH_VARARGS},
 #endif
-    {"extop", (PyCFunction)l_ldap_extended_operation, METH_VARARGS},
-    {"connect", (PyCFunction)l_ldap_connect, METH_NOARGS},
-    {NULL, NULL}};
+    {"extop", l_ldap_extended_operation, METH_VARARGS},
+    {"connect", l_ldap_connect, METH_NOARGS},
+    {NULL, NULL},
+};
 
 /* type entry */
 static PyType_Slot ldap_type_slots[] = {{Py_tp_methods, l_ldap_methods}, {Py_tp_new, l_ldap_new},

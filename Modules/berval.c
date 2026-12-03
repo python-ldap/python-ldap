@@ -12,8 +12,9 @@
  * Returns a new Python object on success, or NULL on failure.
  */
 PyObject *
-LDAPberval_to_object(const struct berval *bv)
+LDAPberval_to_object(void *ptr)
 {
+    const struct berval *bv = (const struct berval *)ptr;
     PyObject *ret = NULL;
 
     if (!bv || !bv->bv_val) {
@@ -32,8 +33,9 @@ LDAPberval_to_object(const struct berval *bv)
  * Returns a new Python object on success, or NULL on failure.
  */
 PyObject *
-LDAPberval_to_unicode_object(const struct berval *bv)
+LDAPberval_to_unicode_object(void *ptr)
 {
+    const struct berval *bv = (const struct berval *)ptr;
     PyObject *ret = NULL;
 
     if (!bv) {
