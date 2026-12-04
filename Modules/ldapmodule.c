@@ -70,7 +70,7 @@ static struct PyModuleDef ldap_moduledef = {
 struct PyModuleDef *LDAPMod_moduledef;
 
 PyMODINIT_FUNC
-PyInit__ldap()
+PyInit__ldap(void)
 {
     /* Prepare global read-only state shared across all copies of this module */
     struct ldap_apifeature_info info = {1, "X_OPENLDAP_THREAD_SAFE", 0};
