@@ -643,7 +643,8 @@ class LDIFParser:
                             k, v = next_key_and_value()
                         except EOFError:
                             k, v = None, None
-                        while k == modattr:
+                        # attribute descriptions are case-insensitive (RFC 4512)
+                        while k is not None and k.lower() == modattr.lower():
                             if v is not None:
                                 modvalues.append(v)
                             try:
