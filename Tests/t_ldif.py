@@ -646,6 +646,44 @@ class TestModifyRecords(TestLDIFParser):
             ],
         )
 
+    def test_modify_attr_type_case_insensitive(self):
+        self.check_records(
+            """
+            dn: cn=x,cn=y,cn=z
+            changetype: modify
+            replace: Description
+            description: value
+            DESCRIPTION: value2
+            -
+            add: mail;lang-de
+            MAIL;LANG-DE: value
+            -
+
+            dn: cn=foo,cn=bar
+            changetype: modify
+            replace: Description
+            description: value
+            -
+            """,
+            [
+                (
+                    'cn=x,cn=y,cn=z',
+                    [
+                        (ldif.MOD_OP_INTEGER['replace'], 'Description', [b'value', b'value2']),
+                        (ldif.MOD_OP_INTEGER['add'], 'mail;lang-de', [b'value']),
+                    ],
+                    None,
+                ),
+                (
+                    'cn=foo,cn=bar',
+                    [
+                        (ldif.MOD_OP_INTEGER['replace'], 'Description', [b'value']),
+                    ],
+                    None,
+                ),
+            ],
+        )
+
     def test_missing_trailing_dash_separator(self):
         self.check_records(
             """
