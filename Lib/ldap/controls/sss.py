@@ -64,9 +64,9 @@ class SSSRequestControl(RequestControl):
         if ordering_rules is None:
             ordering_rules = []
         RequestControl.__init__(self, self.controlType, criticality)
-        self.ordering_rules = ordering_rules
         if isinstance(ordering_rules, str):
             ordering_rules = [ordering_rules]
+        self.ordering_rules = ordering_rules
         for rule in ordering_rules:
             rule_parts = rule.split(':')
             assert len(rule_parts) < 3, 'syntax for ordering rule: [-]<attribute-type>[:ordering-rule]'
