@@ -165,6 +165,50 @@ class LDIFWriter:
             for attr_value in values:
                 self._unparseAttrTypeandValue(attr_type, attr_value)
 
+    def _validateControls(self, controls: LDAPControlTuples | None) -> list[str]:
+        """
+        Validate controls and return them formatted as LDIF control values.
+
+        Each control is a (control type, criticality, control value) tuple,
+        as passed to the LDIFParser.handle_*() methods. Criticality may be
+        a boolean or the strings 'true'/'false'; the control value may be
+        None. Validating before writing anything avoids emitting a partial
+        record for an invalid control.
+        """
+        formatted = []
+        for control in controls or []:
+            try:
+                control_type, criticality, control_value = control
+            except (TypeError, ValueError) as e:
+                raise ValueError(f'control must be a (type, criticality, value) tuple instead of {control!r}') from e
+            if not isinstance(control_type, str) or not control_type or any(c.isspace() for c in control_type):
+                raise ValueError(f'Invalid control type: {control_type!r}')
+            if isinstance(criticality, bool):
+                criticality = 'true' if criticality else 'false'
+            elif isinstance(criticality, str) and criticality.lower() in ('true', 'false'):
+                criticality = criticality.lower()
+            else:
+                raise ValueError(f'Invalid control criticality: {criticality!r}')
+            if control_value is not None and not isinstance(control_value, str):
+                raise ValueError(f'Invalid control value: {control_value!r}')
+            value = f'{control_type} {criticality}'
+            if control_value is not None:
+                value = f'{value} {control_value}'
+            formatted.append(value)
+        return formatted
+
+    def _unparseControls(self, formatted_controls: list[str]) -> None:
+        for value in formatted_controls:
+            # _unparseAttrTypeandValue() base64-encodes values which are
+            # not safe to write literally, and LDIFParser decodes them.
+            self._unparseAttrTypeandValue('control', value.encode('utf-8'))
+
+    def _finishRecord(self) -> None:
+        # Write empty line separating the records
+        self._output_file.write(self._last_line_sep)
+        # Count records written
+        self.records_written += 1
+
     def _unparseChangeRecord(self, modlist: LDAPModList) -> None:
         """
         modlist
@@ -198,27 +242,93 @@ class LDIFWriter:
             if mod_len == 3:
                 self._output_file.write('-' + self._last_line_sep)
 
-    def unparse(self, dn: str, record: LDAPEntryDict | LDAPModList) -> None:
+    def unparse(
+        self,
+        dn: str,
+        record: LDAPEntryDict | LDAPModList,
+        controls: LDAPControlTuples | None = None,
+    ) -> None:
         """
         dn
               string-representation of distinguished name
         record
               Either a dictionary holding the LDAP entry {attrtype:record}
               or a list with a modify list like for LDAPObject.modify().
+        controls
+              Optional list of (control type, criticality, control value)
+              tuples to write with a change record. Passing controls (even
+              an empty list) with a dictionary writes a ``changetype: add``
+              record instead of a plain entry record.
         """
+        formatted_controls = self._validateControls(controls)
+        if not isinstance(record, (dict, list)):
+            raise ValueError(f'Argument record must be dictionary or list instead of {record!r}')  # noqa: TRY004
         # Start with line containing the distinguished name
         self._unparseAttrTypeandValue('dn', dn.encode('utf-8'))
+        self._unparseControls(formatted_controls)
         # Dispatch to record type specific writers
         if isinstance(record, dict):
+            if controls is not None:
+                self._unparseAttrTypeandValue('changetype', b'add')
             self._unparseEntryRecord(record)
-        elif isinstance(record, list):
-            self._unparseChangeRecord(record)
         else:
-            raise ValueError(f'Argument record must be dictionary or list instead of {record!r}')  # noqa: TRY004
-        # Write empty line separating the records
-        self._output_file.write(self._last_line_sep)
-        # Count records written
-        self.records_written += 1
+            self._unparseChangeRecord(record)
+        self._finishRecord()
+
+    def unparse_add(
+        self,
+        dn: str,
+        entry: LDAPEntryDict,
+        controls: LDAPControlTuples | None = None,
+    ) -> None:
+        """Write a ``changetype: add`` record for entry *entry* at *dn*."""
+        self.unparse(dn, entry, controls=controls or [])
+
+    def unparse_modify(
+        self,
+        dn: str,
+        modlist: LDAPModList,
+        controls: LDAPControlTuples | None = None,
+    ) -> None:
+        """Write a ``changetype: modify`` record for *modlist* at *dn*."""
+        self.unparse(dn, modlist, controls=controls)
+
+    def unparse_delete(
+        self,
+        dn: str,
+        controls: LDAPControlTuples | None = None,
+    ) -> None:
+        """Write a ``changetype: delete`` record for the entry at *dn*."""
+        formatted_controls = self._validateControls(controls)
+        self._unparseAttrTypeandValue('dn', dn.encode('utf-8'))
+        self._unparseControls(formatted_controls)
+        self._unparseAttrTypeandValue('changetype', b'delete')
+        self._finishRecord()
+
+    def unparse_modrdn(
+        self,
+        dn: str,
+        newrdn: str,
+        deleteoldrdn: bool,
+        newsuperior: str | None = None,
+        controls: LDAPControlTuples | None = None,
+    ) -> None:
+        """
+        Write a ``changetype: modrdn`` record renaming *dn* to *newrdn*.
+
+        *deleteoldrdn* says whether the old RDN value(s) should be removed
+        from the entry, and *newsuperior* optionally gives the DN of the
+        new parent entry.
+        """
+        formatted_controls = self._validateControls(controls)
+        self._unparseAttrTypeandValue('dn', dn.encode('utf-8'))
+        self._unparseControls(formatted_controls)
+        self._unparseAttrTypeandValue('changetype', b'modrdn')
+        self._unparseAttrTypeandValue('newrdn', newrdn.encode('utf-8'))
+        self._unparseAttrTypeandValue('deleteoldrdn', b'1' if deleteoldrdn else b'0')
+        if newsuperior is not None:
+            self._unparseAttrTypeandValue('newsuperior', newsuperior.encode('utf-8'))
+        self._finishRecord()
 
 
 def CreateLDIF(

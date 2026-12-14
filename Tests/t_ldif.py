@@ -70,7 +70,25 @@ class TestLDIFParser(unittest.TestCase):
                 ldif_writer.unparse(dn, entry)
         elif self.record_type == 'modify':
             for dn, modops, controls in records:
-                ldif_writer.unparse(dn, modops)
+                ldif_writer.unparse(dn, modops, controls=controls)
+        elif self.record_type == 'change':
+            for changetype, change in records:
+                if changetype == 'add':
+                    ldif_writer.unparse_add(change['dn'], change['entry'], controls=change['controls'])
+                elif changetype == 'modify':
+                    ldif_writer.unparse_modify(change['dn'], change['modops'], controls=change['controls'])
+                elif changetype == 'delete':
+                    ldif_writer.unparse_delete(change['dn'], controls=change['controls'])
+                elif changetype == 'modrdn':
+                    ldif_writer.unparse_modrdn(
+                        change['dn'],
+                        change['newrdn'],
+                        change['deleteoldrdn'],
+                        newsuperior=change['newsuperior'],
+                        controls=change['controls'],
+                    )
+                else:
+                    raise AssertionError(f'Unknown changetype {changetype!r}')
         return ldif_file.getvalue()
 
     def check_records(self, ldif_string, records, ignored_attr_types=None, max_entries=0):
@@ -85,15 +103,13 @@ class TestLDIFParser(unittest.TestCase):
             max_entries=max_entries,
         )
         self.assertEqual(records, parsed_records)
-        # We don't have an API to unparse arbitrary changes yet
-        if self.record_type != 'change':
-            generated_ldif = self._unparse_records(records)
-            parsed_records2 = self._parse_records(
-                generated_ldif,
-                ignored_attr_types=ignored_attr_types,
-                max_entries=max_entries,
-            )
-            self.assertEqual(records, parsed_records2)
+        generated_ldif = self._unparse_records(records)
+        parsed_records2 = self._parse_records(
+            generated_ldif,
+            ignored_attr_types=ignored_attr_types,
+            max_entries=max_entries,
+        )
+        self.assertEqual(records, parsed_records2)
 
 
 class TestEntryRecords(TestLDIFParser):
@@ -856,6 +872,97 @@ class TestChangeRecords(TestLDIFParser):
             ldif_string = textwrap.dedent(bad_ldif_string).lstrip() + '\n'
             with self.assertRaises(ValueError):
                 self._parse_records(ldif_string)
+
+
+class TestLDIFWriterChangeRecords(TestLDIFParser):
+    record_type = 'change'
+
+    def test_controls_round_trip(self):
+        self.check_records(
+            """
+            dn: cn=x,cn=y,cn=z
+            control: 1.2.840.113556.1.4.805 true
+            changetype: delete
+
+            dn: cn=foo,cn=bar
+            control: 1.2.3 false some value
+            changetype: add
+            cn: foo
+
+            dn: cn=old,cn=baz
+            control: 1.2.4 true
+            changetype: modrdn
+            newrdn: cn=new
+            deleteoldrdn: 1
+
+            dn: cn=x,cn=y,cn=z
+            control: 1.2.5 false
+            changetype: modify
+            replace: attrib
+            attrib: value
+            -
+
+            """,
+            [
+                (
+                    'delete',
+                    {
+                        'dn': 'cn=x,cn=y,cn=z',
+                        'controls': [('1.2.840.113556.1.4.805', 'true', None)],
+                    },
+                ),
+                (
+                    'add',
+                    {
+                        'dn': 'cn=foo,cn=bar',
+                        'entry': {'cn': [b'foo']},
+                        'controls': [('1.2.3', 'false', 'some value')],
+                    },
+                ),
+                (
+                    'modrdn',
+                    {
+                        'dn': 'cn=old,cn=baz',
+                        'newrdn': 'cn=new',
+                        'deleteoldrdn': True,
+                        'newsuperior': None,
+                        'controls': [('1.2.4', 'true', None)],
+                    },
+                ),
+                (
+                    'modify',
+                    {
+                        'dn': 'cn=x,cn=y,cn=z',
+                        'modops': [(ldif.MOD_OP_INTEGER['replace'], 'attrib', [b'value'])],
+                        'controls': [('1.2.5', 'false', None)],
+                    },
+                ),
+            ],
+        )
+
+    def test_boolean_criticality(self):
+        ldif_file = StringIO()
+        ldif_writer = ldif.LDIFWriter(ldif_file)
+        ldif_writer.unparse_delete('cn=x', controls=[('1.2.3', True, None)])
+        self.assertEqual(
+            ldif_file.getvalue(),
+            'dn: cn=x\ncontrol: 1.2.3 true\nchangetype: delete\n\n',
+        )
+        self.assertEqual(ldif_writer.records_written, 1)
+
+    def test_invalid_controls_write_nothing(self):
+        for controls in (
+            [('1.2.3', 'maybe', None)],
+            [('1.2.3 true', 'true', None)],
+            [('1.2.3', 'true')],
+            [('1.2.3', 'true', b'value')],
+        ):
+            ldif_file = StringIO()
+            ldif_writer = ldif.LDIFWriter(ldif_file)
+            with self.assertRaises(ValueError):
+                ldif_writer.unparse_delete('cn=x', controls=controls)
+            self.assertEqual(ldif_file.getvalue(), '')
+            self.assertEqual(ldif_writer.records_written, 0)
 
 
 if __name__ == '__main__':
