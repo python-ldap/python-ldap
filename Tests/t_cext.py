@@ -779,6 +779,16 @@ class TestLdapCExtension(SlapdTestCase):
         v = l.get_option(_ldap.OPT_PROTOCOL_VERSION)
         self.assertEqual(v, _ldap.VERSION3)
 
+        # Controls are exchanged as (oid, criticality, value) tuples, and
+        # the criticality comes back as a real bool
+        ctrls = [('1.2.3.4', True, b'value'), ('1.2.3.5', False, None)]
+        l.set_option(_ldap.OPT_SERVER_CONTROLS, ctrls)
+        v = l.get_option(_ldap.OPT_SERVER_CONTROLS)
+        self.assertEqual(v, ctrls)
+        self.assertIs(v[0][1], True)
+        self.assertIs(v[1][1], False)
+        l.set_option(_ldap.OPT_SERVER_CONTROLS, [])
+
         # Try setting options that will yield a known error.
         try:
             _ldap.get_option(_ldap.OPT_MATCHED_DN)

@@ -10,6 +10,9 @@ Each class provides support for a certain control.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
 from ldap import _ldap
 from ldap.pkginfo import __version__
 
@@ -21,6 +24,10 @@ assert _ldap.__version__ == __version__, ImportError(
 from pyasn1.error import PyAsn1Error  # noqa: E402
 
 import ldap  # noqa: E402
+
+
+if TYPE_CHECKING:
+    from ldap._types import LDAPEncodedControlTuple, LDAPEncodedRequestControlTuple
 
 
 __all__ = [
@@ -87,7 +94,7 @@ class ResponseControl:
         self.controlType = controlType
         self.criticality = criticality
 
-    def decodeControlValue(self, encodedControlValue: bytes) -> None:
+    def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
         """
         decodes the BER-encoded ASN.1 control value and sets the appropriate
         class attributes
@@ -117,7 +124,7 @@ class LDAPControl(RequestControl, ResponseControl):
 
 def RequestControlTuples(
     ldapControls: list[RequestControl] | None,
-) -> list[tuple[str | None, bool, bytes | None]] | None:
+) -> list[LDAPEncodedRequestControlTuple] | None:
     """
     Return list of readily encoded 3-tuples which can be directly
     passed to C module _ldap
@@ -133,14 +140,14 @@ def RequestControlTuples(
 
 
 def DecodeControlTuples(
-    ldapControlTuples: list[tuple[str, bool, bytes]] | None,
+    ldapControlTuples: Sequence[LDAPEncodedControlTuple] | None,
     knownLDAPControls: dict[str, type[ResponseControl]] | None = None,
 ) -> list[ResponseControl]:
     """
     Returns list of readily decoded ResponseControl objects
 
     ldapControlTuples
-        Sequence-type of 3-tuples returned by _ldap.result4() containing
+        Sequence-type of 3-tuples returned by the C module containing
         the encoded ASN.1 control values of response controls.
     knownLDAPControls
         Dictionary mapping extended control's OID to ResponseControl class

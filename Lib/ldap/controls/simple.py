@@ -9,6 +9,7 @@ from __future__ import annotations
 import struct
 
 from pyasn1.codec.ber import decoder, encoder
+from pyasn1.error import PyAsn1Error
 from pyasn1.type import univ
 
 import ldap
@@ -67,7 +68,9 @@ class OctetStringInteger(LDAPControl):
     def encodeControlValue(self) -> bytes:
         return struct.pack('!Q', self.integerValue)
 
-    def decodeControlValue(self, encodedControlValue: bytes) -> None:
+    def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
+        if encodedControlValue is None:
+            raise PyAsn1Error('control value missing')
         self.integerValue = struct.unpack('!Q', encodedControlValue)[0]
 
 
@@ -89,7 +92,7 @@ class BooleanControl(LDAPControl):
     def encodeControlValue(self) -> bytes:
         return encoder.encode(self.booleanValue, asn1Spec=univ.Boolean())  # type: ignore
 
-    def decodeControlValue(self, encodedControlValue: bytes) -> None:
+    def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
         decodedValue, _ = decoder.decode(encodedControlValue, asn1Spec=univ.Boolean())
         self.booleanValue = bool(int(decodedValue))
 
@@ -152,8 +155,9 @@ class AuthorizationIdentityResponseControl(ResponseControl):
 
     controlType = '2.16.840.1.113730.3.4.15'
 
-    def decodeControlValue(self, encodedControlValue: bytes) -> None:
-        self.authzId = encodedControlValue.decode('utf-8')
+    def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
+        # an absent value is an empty authzId (anonymous)
+        self.authzId = (encodedControlValue or b'').decode('utf-8')
 
 
 KNOWN_RESPONSE_CONTROLS[AuthorizationIdentityResponseControl.controlType] = AuthorizationIdentityResponseControl
