@@ -24,6 +24,8 @@ __all__ = [
     'LDAPAddModList',
     'LDAPControlTuple',
     'LDAPControlTuples',
+    'LDAPEncodedControlTuple',
+    'LDAPEncodedRequestControlTuple',
     'LDAPEntryDict',
     'LDAPModList',
     'LDAPModListAddEntry',
@@ -57,10 +59,21 @@ LDAPEntryDict = MutableMapping[str, list[bytes]]
 (attribute name, list of binary values)."""
 
 LDAPControlTuple = tuple[str, str, Optional[str]]
-"""The type used to store controls (type, criticality, value)."""
+"""The type used to store controls found in LDIF records, in their textual
+form (type, criticality, value)."""
 
 LDAPControlTuples = list[LDAPControlTuple]
-"""The type used to store control lists."""
+"""The type used to store control lists found in LDIF records."""
+
+LDAPEncodedControlTuple = tuple[str, bool, Optional[bytes]]
+"""The type used to exchange controls with the C module (type, criticality,
+BER-encoded value)."""
+
+LDAPEncodedRequestControlTuple = tuple[Optional[str], bool, Optional[bytes]]
+"""The type produced by :py:func:`ldap.controls.RequestControlTuples`. It
+differs from :py:data:`LDAPEncodedControlTuple` only in that
+:py:attr:`ldap.controls.RequestControl.controlType` may be unset, which is
+rejected at runtime."""
 
 LDAPSearchResult = tuple[str, LDAPEntryDict]
 """The type of a search result, a tuple with a DN string and a dict of
