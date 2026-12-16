@@ -87,7 +87,7 @@ class ResponseControl:
         self.controlType = controlType
         self.criticality = criticality
 
-    def decodeControlValue(self, encodedControlValue: bytes) -> None:
+    def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
         """
         decodes the BER-encoded ASN.1 control value and sets the appropriate
         class attributes
