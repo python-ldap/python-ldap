@@ -243,11 +243,9 @@ class TestLdapCExtension(SlapdTestCase):
 
     def test_ldap_type(self):
         ldap_type = type(self._open_conn())
-        # Python 3.10+ versions use qualified class name
-        self.assertIn(
-            repr(ldap_type),
-            ["<class 'LDAP'>", "<class '_ldap.LDAP'>"],
-        )
+        self.assertIs(ldap_type, _ldap.LDAP)
+        self.assertEqual(ldap_type.__module__, 'ldap._ldap')
+        self.assertEqual(ldap_type.__qualname__, 'LDAP')
         with self.assertRaisesRegex(TypeError, "cannot create '.*LDAP' instances"):
             ldap_type()
 

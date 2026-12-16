@@ -56,7 +56,7 @@ def str2dn(dn: str, flags: int = 0) -> list[list[tuple[str, str, int]]]:
     """
     if not dn:
         return []
-    return ldap.functions._ldap_function_call(None, _ldap.str2dn, dn, flags)  # type: ignore
+    return ldap.functions._ldap_function_call(None, _ldap.str2dn, dn, flags)
 
 
 def dn2str(dn: list[list[tuple[str, str, int]]], flags: int = 0) -> str:
@@ -69,7 +69,7 @@ def dn2str(dn: list[list[tuple[str, str, int]]], flags: int = 0) -> str:
     See also the OpenLDAP man-page ldap_dn2str(3)
     """
     if flags:
-        return ldap.functions._ldap_function_call(None, _ldap.dn2str, dn, flags)  # type: ignore
+        return ldap.functions._ldap_function_call(None, _ldap.dn2str, dn, flags)
     return ','.join(
         ['+'.join(['='.join((atype, escape_dn_chars(avalue or ''))) for atype, avalue, dummy in rdn]) for rdn in dn]
     )

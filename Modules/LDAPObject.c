@@ -1546,7 +1546,7 @@ static PyType_Slot ldap_type_slots[] = {{Py_tp_methods, l_ldap_methods}, {Py_tp_
                                         {Py_tp_dealloc, l_ldap_dealloc}, {Py_tp_traverse, l_ldap_traverse},
                                         {Py_tp_clear, l_ldap_clear},     {0, 0}};
 
-static PyType_Spec ldap_type_spec = {.name = "_ldap.LDAP",
+static PyType_Spec ldap_type_spec = {.name = "ldap._ldap.LDAP",
                                      .basicsize = sizeof(LDAPObject),
                                      .flags = (Py_TPFLAGS_DEFAULT |
 #ifdef Py_TPFLAGS_DISALLOW_INSTANTIATION
@@ -1564,6 +1564,9 @@ LDAPMod_init_type(PyObject *m)
     LDAPModState *state = PyModule_GetState(m);
 
     state->ldap_type = (PyTypeObject *)PyType_FromModuleAndSpec(m, &ldap_type_spec, NULL);
+    if (state->ldap_type == NULL)
+        return -1;
 
-    return state->ldap_type != NULL ? 0 : -1;
+    /* Make the type visible as ldap._ldap.LDAP for introspection and stubs */
+    return PyModule_AddType(m, state->ldap_type);
 }

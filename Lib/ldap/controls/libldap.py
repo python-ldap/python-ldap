@@ -7,6 +7,8 @@ See https://www.python-ldap.org/ for details.
 
 from __future__ import annotations
 
+from pyasn1.error import PyAsn1Error
+
 import ldap
 from ldap import _ldap
 from ldap.controls import KNOWN_RESPONSE_CONTROLS, LDAPControl, RequestControl
@@ -34,7 +36,7 @@ class AssertionControl(RequestControl):
         self.filterstr = filterstr
 
     def encodeControlValue(self) -> bytes:
-        return _ldap.encode_assertion_control(self.filterstr)  # type: ignore
+        return _ldap.encode_assertion_control(self.filterstr)
 
 
 class MatchedValuesControl(RequestControl):
@@ -57,7 +59,7 @@ class MatchedValuesControl(RequestControl):
         self.filterstr = filterstr
 
     def encodeControlValue(self) -> bytes:
-        return _ldap.encode_valuesreturnfilter_control(self.filterstr)  # type: ignore
+        return _ldap.encode_valuesreturnfilter_control(self.filterstr)
 
 
 class SimplePagedResultsControl(LDAPControl):
@@ -77,9 +79,13 @@ class SimplePagedResultsControl(LDAPControl):
         self.size, self.cookie = size, cookie
 
     def encodeControlValue(self) -> bytes:
-        return _ldap.encode_page_control(self.size, self.cookie)  # type: ignore
+        if self.size is None or self.cookie is None:
+            raise TypeError('size and cookie must be set')
+        return _ldap.encode_page_control(self.size, self.cookie)
 
     def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
+        if encodedControlValue is None:
+            raise PyAsn1Error('control value missing')
         self.size, self.cookie = _ldap.decode_page_control(encodedControlValue)
 
 

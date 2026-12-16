@@ -342,6 +342,12 @@ class Test00_SimpleLDAPObject(SlapdTestCase):
         l.simple_bind_s(None, None)
         self.assertEqual(l.whoami_s(), '')
 
+    def test_whoami_controls(self):
+        l = self._ldap_conn
+        expected = l.whoami_s()
+        self.assertEqual(l.whoami_s([ManageDSAITControl(criticality=False)]), expected)
+        self.assertEqual(l.whoami_s(serverctrls=[], clientctrls=[]), expected)
+
     def _check_byteswarning(self, warning, expected_message):
         self.assertIs(warning.category, ldap.LDAPBytesWarning)
         self.assertIn(expected_message, str(warning.message))

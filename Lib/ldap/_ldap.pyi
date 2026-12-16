@@ -1,4 +1,13 @@
-from typing import Any, ClassVar
+from collections.abc import Sequence
+from typing import Any, ClassVar, final
+
+from typing_extensions import TypeAlias
+
+from ldap._types import LDAPAddModList, LDAPEncodedRequestControlTuple, LDAPModifyModList
+from ldap.sasl import sasl
+
+_RequestControls: TypeAlias = Sequence[LDAPEncodedRequestControlTuple] | None
+_DNList: TypeAlias = list[list[tuple[str, str, int]]]
 
 __version__: str
 __license__: str
@@ -9,10 +18,259 @@ OPT_OFF: int
 OPT_ON: int
 
 class LDAPError(Exception): ...
-class error(Exception): ...
+
+error = LDAPError
 
 # BEGIN GENERATED
 # Regenerate with: python Lib/ldap/constants.py --pyi
+__all__ = [
+    'ADMINLIMIT_EXCEEDED',
+    'AFFECTS_MULTIPLE_DSAS',
+    'ALIAS_DEREF_PROBLEM',
+    'ALIAS_PROBLEM',
+    'ALREADY_EXISTS',
+    'API_VERSION',
+    'ASSERTION_FAILED',
+    'AUTH_METHOD_NOT_SUPPORTED',
+    'AUTH_NONE',
+    'AUTH_SIMPLE',
+    'AUTH_UNKNOWN',
+    'AVA_BINARY',
+    'AVA_NONPRINTABLE',
+    'AVA_NULL',
+    'AVA_STRING',
+    'BUSY',
+    'CANCELLED',
+    'CANNOT_CANCEL',
+    'CLIENT_LOOP',
+    'COMPARE_FALSE',
+    'COMPARE_TRUE',
+    'CONFIDENTIALITY_REQUIRED',
+    'CONNECT_ERROR',
+    'CONSTRAINT_VIOLATION',
+    'CONTROL_ASSERT',
+    'CONTROL_MANAGEDSAIT',
+    'CONTROL_NOT_FOUND',
+    'CONTROL_PAGEDRESULTS',
+    'CONTROL_PASSWORDPOLICYREQUEST',
+    'CONTROL_PASSWORDPOLICYRESPONSE',
+    'CONTROL_POST_READ',
+    'CONTROL_PRE_READ',
+    'CONTROL_PROXY_AUTHZ',
+    'CONTROL_RELAX',
+    'CONTROL_SORTREQUEST',
+    'CONTROL_SORTRESPONSE',
+    'CONTROL_SUBENTRIES',
+    'CONTROL_SYNC',
+    'CONTROL_SYNC_DONE',
+    'CONTROL_SYNC_STATE',
+    'CONTROL_VALUESRETURNFILTER',
+    'DECODING_ERROR',
+    'DEREF_ALWAYS',
+    'DEREF_FINDING',
+    'DEREF_NEVER',
+    'DEREF_SEARCHING',
+    'DN_FORMAT_AD_CANONICAL',
+    'DN_FORMAT_DCE',
+    'DN_FORMAT_LDAP',
+    'DN_FORMAT_LDAPV2',
+    'DN_FORMAT_LDAPV3',
+    'DN_FORMAT_MASK',
+    'DN_FORMAT_UFN',
+    'DN_PEDANTIC',
+    'DN_PRETTY',
+    'DN_P_NOLEADTRAILSPACES',
+    'DN_P_NOSPACEAFTERRDN',
+    'DN_SKIP',
+    'ENCODING_ERROR',
+    'FILTER_ERROR',
+    'INAPPROPRIATE_AUTH',
+    'INAPPROPRIATE_MATCHING',
+    'INIT_FD_AVAIL',
+    'INSUFFICIENT_ACCESS',
+    'INVALID_CREDENTIALS',
+    'INVALID_DN_SYNTAX',
+    'INVALID_SYNTAX',
+    'IS_LEAF',
+    'LOCAL_ERROR',
+    'LOOP_DETECT',
+    'MOD_ADD',
+    'MOD_BVALUES',
+    'MOD_DELETE',
+    'MOD_INCREMENT',
+    'MOD_REPLACE',
+    'MORE_RESULTS_TO_RETURN',
+    'MSG_ALL',
+    'MSG_ONE',
+    'MSG_RECEIVED',
+    'NAMING_VIOLATION',
+    'NOT_ALLOWED_ON_NONLEAF',
+    'NOT_ALLOWED_ON_RDN',
+    'NOT_SUPPORTED',
+    'NO_LIMIT',
+    'NO_MEMORY',
+    'NO_OBJECT_CLASS_MODS',
+    'NO_RESULTS_RETURNED',
+    'NO_SUCH_ATTRIBUTE',
+    'NO_SUCH_OBJECT',
+    'NO_SUCH_OPERATION',
+    'OBJECT_CLASS_VIOLATION',
+    'OPERATIONS_ERROR',
+    'OPT_API_FEATURE_INFO',
+    'OPT_API_INFO',
+    'OPT_CLIENT_CONTROLS',
+    'OPT_CONNECT_ASYNC',
+    'OPT_DEBUG_LEVEL',
+    'OPT_DEFBASE',
+    'OPT_DEREF',
+    'OPT_DESC',
+    'OPT_DIAGNOSTIC_MESSAGE',
+    'OPT_ERROR_NUMBER',
+    'OPT_ERROR_STRING',
+    'OPT_HOST_NAME',
+    'OPT_MATCHED_DN',
+    'OPT_NETWORK_TIMEOUT',
+    'OPT_PROTOCOL_VERSION',
+    'OPT_REFERRALS',
+    'OPT_REFHOPLIMIT',
+    'OPT_RESTART',
+    'OPT_RESULT_CODE',
+    'OPT_SERVER_CONTROLS',
+    'OPT_SIZELIMIT',
+    'OPT_SUCCESS',
+    'OPT_TCP_USER_TIMEOUT',
+    'OPT_TIMELIMIT',
+    'OPT_TIMEOUT',
+    'OPT_URI',
+    'OPT_X_KEEPALIVE_IDLE',
+    'OPT_X_KEEPALIVE_INTERVAL',
+    'OPT_X_KEEPALIVE_PROBES',
+    'OPT_X_SASL_AUTHCID',
+    'OPT_X_SASL_AUTHZID',
+    'OPT_X_SASL_MECH',
+    'OPT_X_SASL_NOCANON',
+    'OPT_X_SASL_REALM',
+    'OPT_X_SASL_SECPROPS',
+    'OPT_X_SASL_SSF',
+    'OPT_X_SASL_SSF_EXTERNAL',
+    'OPT_X_SASL_SSF_MAX',
+    'OPT_X_SASL_SSF_MIN',
+    'OPT_X_SASL_USERNAME',
+    'OPT_X_TLS_ALLOW',
+    'OPT_X_TLS_CACERTDIR',
+    'OPT_X_TLS_CACERTFILE',
+    'OPT_X_TLS_CERTFILE',
+    'OPT_X_TLS_CIPHER',
+    'OPT_X_TLS_CIPHER_SUITE',
+    'OPT_X_TLS_CRLCHECK',
+    'OPT_X_TLS_CRLFILE',
+    'OPT_X_TLS_CRL_ALL',
+    'OPT_X_TLS_CRL_NONE',
+    'OPT_X_TLS_CRL_PEER',
+    'OPT_X_TLS_CTX',
+    'OPT_X_TLS_DEMAND',
+    'OPT_X_TLS_DHFILE',
+    'OPT_X_TLS_ECNAME',
+    'OPT_X_TLS_HARD',
+    'OPT_X_TLS_KEYFILE',
+    'OPT_X_TLS_NEVER',
+    'OPT_X_TLS_NEWCTX',
+    'OPT_X_TLS_PACKAGE',
+    'OPT_X_TLS_PEERCERT',
+    'OPT_X_TLS_PROTOCOL_MAX',
+    'OPT_X_TLS_PROTOCOL_MIN',
+    'OPT_X_TLS_PROTOCOL_SSL3',
+    'OPT_X_TLS_PROTOCOL_TLS1_0',
+    'OPT_X_TLS_PROTOCOL_TLS1_1',
+    'OPT_X_TLS_PROTOCOL_TLS1_2',
+    'OPT_X_TLS_PROTOCOL_TLS1_3',
+    'OPT_X_TLS_RANDOM_FILE',
+    'OPT_X_TLS_REQUIRE_CERT',
+    'OPT_X_TLS_REQUIRE_SAN',
+    'OPT_X_TLS_TRY',
+    'OPT_X_TLS_VERSION',
+    'OTHER',
+    'PARAM_ERROR',
+    'PARTIAL_RESULTS',
+    'PORT',
+    'PROTOCOL_ERROR',
+    'PROXIED_AUTHORIZATION_DENIED',
+    'REFERRAL',
+    'REFERRAL_LIMIT_EXCEEDED',
+    'REQ_ABANDON',
+    'REQ_ADD',
+    'REQ_BIND',
+    'REQ_COMPARE',
+    'REQ_DELETE',
+    'REQ_EXTENDED',
+    'REQ_MODIFY',
+    'REQ_MODRDN',
+    'REQ_SEARCH',
+    'REQ_UNBIND',
+    'RESULTS_TOO_LARGE',
+    'RES_ADD',
+    'RES_ANY',
+    'RES_BIND',
+    'RES_COMPARE',
+    'RES_DELETE',
+    'RES_EXTENDED',
+    'RES_INTERMEDIATE',
+    'RES_MODIFY',
+    'RES_MODRDN',
+    'RES_SEARCH_ENTRY',
+    'RES_SEARCH_REFERENCE',
+    'RES_SEARCH_RESULT',
+    'RES_UNSOLICITED',
+    'SASL_AUTOMATIC',
+    'SASL_AVAIL',
+    'SASL_BIND_IN_PROGRESS',
+    'SASL_INTERACTIVE',
+    'SASL_QUIET',
+    'SCOPE_BASE',
+    'SCOPE_ONELEVEL',
+    'SCOPE_SUBORDINATE',
+    'SCOPE_SUBTREE',
+    'SERVER_DOWN',
+    'SIZELIMIT_EXCEEDED',
+    'STRONG_AUTH_NOT_SUPPORTED',
+    'STRONG_AUTH_REQUIRED',
+    'SUCCESS',
+    'SYNC_INFO',
+    'TAG_CONTROLS',
+    'TAG_EXOP_REQ_OID',
+    'TAG_EXOP_REQ_VALUE',
+    'TAG_EXOP_RES_OID',
+    'TAG_EXOP_RES_VALUE',
+    'TAG_LDAPCRED',
+    'TAG_LDAPDN',
+    'TAG_MESSAGE',
+    'TAG_MSGID',
+    'TAG_NEWSUPERIOR',
+    'TAG_REFERRAL',
+    'TAG_SASL_RES_CREDS',
+    'TIMELIMIT_EXCEEDED',
+    'TIMEOUT',
+    'TLS_AVAIL',
+    'TOO_LATE',
+    'TYPE_OR_VALUE_EXISTS',
+    'UNAVAILABLE',
+    'UNAVAILABLE_CRITICAL_EXTENSION',
+    'UNDEFINED_TYPE',
+    'UNWILLING_TO_PERFORM',
+    'URL_ERR_BADSCOPE',
+    'URL_ERR_MEM',
+    'USER_CANCELLED',
+    'VENDOR_VERSION',
+    'VERSION',
+    'VERSION1',
+    'VERSION2',
+    'VERSION3',
+    'VERSION_MAX',
+    'VERSION_MIN',
+    'VLV_ERROR',
+    'X_PROXY_AUTHZ_FAILURE',
+]
+
 API_VERSION: int
 AUTH_NONE: int
 AUTH_SIMPLE: int
@@ -397,14 +655,154 @@ class X_PROXY_AUTHZ_FAILURE(LDAPError):
 
 # END GENERATED
 
-def decode_page_control(*args: Any, **kwargs: Any) -> Any: ...
-def encode_assertion_control(*args: Any, **kwargs: Any) -> Any: ...
-def encode_page_control(*args: Any, **kwargs: Any) -> Any: ...
-def encode_valuesreturnfilter_control(*args: Any, **kwargs: Any) -> Any: ...
-def get_option(*args: Any, **kwargs: Any) -> Any: ...
-def initialize(*args: Any, **kwargs: Any) -> Any: ...
-def initialize_fd(*args: Any, **kwargs: Any) -> Any: ...
-def set_option(*args: Any, **kwargs: Any) -> Any: ...
-def str2dn(*args: Any, **kwargs: Any) -> Any: ...
-def dn2str(*args: Any, **kwargs: Any) -> Any: ...
-def is_filter(ldap_filter: str) -> bool: ...
+# Keep in sync with init_all() in Modules/ldapmodule.c (stubtest checks it)
+__all__ += [
+    'LIBLDAP_R',
+    'OPT_OFF',
+    'OPT_ON',
+    'LDAPError',
+    'decode_page_control',
+    'dn2str',
+    'encode_assertion_control',
+    'encode_page_control',
+    'encode_valuesreturnfilter_control',
+    'error',
+    'initialize_fd',
+    'is_filter',
+    'str2dn',
+]
+
+# All functions and methods of the C module only accept positional arguments.
+
+@final
+class LDAP:
+    """An LDAP connection handle, see ldap.ldapobject.SimpleLDAPObject."""
+
+    def abandon_ext(
+        self, msgid: int, serverctrls: _RequestControls = None, clientctrls: _RequestControls = None, /
+    ) -> None: ...
+    def add_ext(
+        self,
+        dn: str,
+        modlist: LDAPAddModList,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def cancel(
+        self, cancelid: int, serverctrls: _RequestControls = None, clientctrls: _RequestControls = None, /
+    ) -> int: ...
+    def compare_ext(
+        self,
+        dn: str,
+        attr: str,
+        value: str | bytes,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def connect(self) -> None: ...
+    def delete_ext(
+        self, dn: str, serverctrls: _RequestControls = None, clientctrls: _RequestControls = None, /
+    ) -> int: ...
+    def extop(
+        self,
+        reqoid: str,
+        reqvalue: str | bytes | None,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def get_option(self, option: int, /) -> Any: ...
+    def modify_ext(
+        self,
+        dn: str,
+        modlist: LDAPModifyModList,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def passwd(
+        self,
+        user: str | bytes | None,
+        oldpw: str | bytes | None,
+        newpw: str | bytes | None,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def rename(
+        self,
+        dn: str,
+        newrdn: str,
+        newSuperior: str | None = None,
+        delold: int = 1,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def result4(
+        self,
+        msgid: int = ...,
+        all: int = 1,
+        timeout: float = -1.0,
+        add_ctrls: int = 0,
+        add_intermediates: int = 0,
+        add_extop: int = 0,
+        /,
+    ) -> tuple[Any, ...]: ...
+    def sasl_bind_s(
+        self,
+        dn: str | None,
+        mechanism: str | None,
+        cred: str | bytes | None,
+        serverctrls: _RequestControls,
+        clientctrls: _RequestControls,
+        /,
+    ) -> int | bytes: ...
+    def sasl_interactive_bind_s(
+        self,
+        who: str,
+        auth: sasl,
+        serverctrls: _RequestControls,
+        clientctrls: _RequestControls,
+        sasl_flags: int,
+        /,
+    ) -> int: ...
+    def search_ext(
+        self,
+        base: str,
+        scope: int,
+        filterstr: str,
+        attrlist: Sequence[str] | None = None,
+        attrsonly: int = 0,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        timeout: float = -1.0,
+        sizelimit: int = 0,
+        /,
+    ) -> int: ...
+    def set_option(self, option: int, invalue: Any, /) -> None: ...
+    def simple_bind(
+        self,
+        who: str | None,
+        cred: str | bytes | None,
+        serverctrls: _RequestControls = None,
+        clientctrls: _RequestControls = None,
+        /,
+    ) -> int: ...
+    def start_tls_s(self) -> None: ...
+    def unbind_ext(self, serverctrls: _RequestControls = None, clientctrls: _RequestControls = None, /) -> None: ...
+    def whoami_s(self, serverctrls: _RequestControls = None, clientctrls: _RequestControls = None, /) -> str | None: ...
+
+def initialize(uri: str | None, /) -> LDAP: ...
+def initialize_fd(fd: int, uri: str, /) -> LDAP: ...
+def get_option(option: int, /) -> Any: ...
+def set_option(option: int, invalue: Any, /) -> None: ...
+def str2dn(dn: str | bytes, flags: int = 0, /) -> _DNList: ...
+def dn2str(dn: Sequence[Sequence[tuple[str, str, int]]], flags: int, /) -> str: ...
+def is_filter(ldap_filter: str, /) -> bool: ...
+def decode_page_control(value: str | bytes, /) -> tuple[int, bytes | None]: ...
+def encode_page_control(size: int, cookie: str | bytes, /) -> bytes: ...
+def encode_assertion_control(filterstr: str, /) -> bytes: ...
+def encode_valuesreturnfilter_control(filterstr: str, /) -> bytes: ...

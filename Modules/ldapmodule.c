@@ -26,6 +26,56 @@ init_pkginfo(PyObject *m)
     return 0;
 }
 
+/*
+ * Set __all__ to every public name, except for those which the ldap package
+ * replaces with its own wrappers or does not re-export. Without this, type
+ * checkers would see the C functions in place of the ldap.functions wrappers
+ * after "from ldap._ldap import *". Lib/ldap/_ldap.pyi declares the same list.
+ */
+static int
+init_all(PyObject *m)
+{
+    static const char *const excluded[] = {"LDAP", "initialize", "get_option", "set_option", NULL};
+    PyObject *dict = PyModule_GetDict(m);
+    PyObject *all, *key, *value;
+    Py_ssize_t pos = 0;
+    int rc;
+
+    all = PyList_New(0);
+    if (all == NULL)
+        return -1;
+
+    while (PyDict_Next(dict, &pos, &key, &value)) {
+        const char *name = PyUnicode_AsUTF8AndSize(key, NULL);
+        const char *const *ex;
+
+        if (name == NULL) {
+            Py_DECREF(all);
+            return -1;
+        }
+        if (name[0] == '_')
+            continue;
+        for (ex = excluded; *ex != NULL; ex++) {
+            if (strcmp(name, *ex) == 0)
+                break;
+        }
+        if (*ex == NULL && PyList_Append(all, key) == -1) {
+            Py_DECREF(all);
+            return -1;
+        }
+    }
+
+    if (PyList_Sort(all) == -1) {
+        Py_DECREF(all);
+        return -1;
+    }
+
+    rc = PyModule_AddObject(m, "__all__", all);
+    if (rc != 0)
+        Py_DECREF(all);
+    return rc;
+}
+
 static PyMethodDef ldap_functions[] = {
     // functions.c
     {"initialize", LDAPMod_initialize, METH_VARARGS},
@@ -55,6 +105,8 @@ static PyModuleDef_Slot ldap_slots[] = {
     {Py_mod_exec, LDAPMod_init_type},
     {Py_mod_exec, LDAPMod_init_constants},
     {Py_mod_exec, init_pkginfo},
+    /* must be last */
+    {Py_mod_exec, init_all},
     {0, NULL}};
 
 static struct PyModuleDef ldap_moduledef = {

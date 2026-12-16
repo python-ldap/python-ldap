@@ -7,7 +7,7 @@ See https://www.python-ldap.org/ for details.
 from __future__ import annotations
 
 from os import strerror
-from typing import Any, BinaryIO, Callable, TextIO
+from typing import TYPE_CHECKING, Any, BinaryIO, Callable, TextIO, TypeVar
 
 from ldap._types import LDAPAddModList, LDAPEntryDict, LDAPModifyModList
 from ldap.controls import RequestControl, ResponseControl
@@ -33,6 +33,13 @@ from ldap import LDAPError, _ldap
 from ldap.controls import DecodeControlTuples, RequestControlTuples
 from ldap.extop import ExtendedRequest, ExtendedResponse, PasswordModifyResponse
 from ldap.schema.subentry import SCHEMA_ATTRS
+
+
+if TYPE_CHECKING:
+    from ldap._types import ParamSpec
+
+    _P = ParamSpec('_P')
+_R = TypeVar('_R')
 
 
 class LDAPBytesWarning(BytesWarning):
@@ -90,6 +97,8 @@ class SimpleLDAPObject:
         if fileno is not None:
             if not hasattr(_ldap, 'initialize_fd'):
                 raise ValueError('libldap does not support initialize_fd')
+            if uri is None:
+                raise TypeError('uri is required with fileno')
             if hasattr(fileno, 'fileno'):
                 fileno = fileno.fileno()
             self._l = ldap.functions._ldap_function_call(ldap._ldap_module_lock, _ldap.initialize_fd, fileno, uri)
@@ -115,7 +124,9 @@ class SimpleLDAPObject:
         else:
             return ldap._ldap_module_lock
 
-    def _ldap_call(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    _l: _ldap.LDAP
+
+    def _ldap_call(self, func: Callable[_P, _R], *args: _P.args, **kwargs: _P.kwargs) -> _R:
         """
         Wrapper method mainly for serializing calls into OpenLDAP libs
         and trace logs
@@ -224,7 +235,7 @@ class SimpleLDAPObject:
             In opposite to abandon() this extended operation gets an result from
             the server and thus should be preferred if the server supports it.
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.cancel, cancelid, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -255,7 +266,7 @@ class SimpleLDAPObject:
             The parameter modlist is similar to the one passed to modify(),
             except that no operation integer need be included in the tuples.
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.add_ext, dn, modlist, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -302,7 +313,7 @@ class SimpleLDAPObject:
         """
         simple_bind([who=''[,cred=''[,serverctrls=None[,clientctrls=None]]]]) -> int
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.simple_bind, who, cred, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -407,14 +418,17 @@ class SimpleLDAPObject:
         self,
         dn: str,
         mechanism: str,
-        cred: str,
+        cred: str | bytes | None,
         serverctrls: list[RequestControl] | None = None,
         clientctrls: list[RequestControl] | None = None,
-    ) -> int | str:
+    ) -> int | bytes:
         """
-        sasl_bind_s(dn, mechanism, cred [,serverctrls=None[,clientctrls=None]]) -> int|str
+        sasl_bind_s(dn, mechanism, cred [,serverctrls=None[,clientctrls=None]]) -> int|bytes
+
+            Returns the result code, or the server's credentials (bytes)
+            while the bind is still in progress.
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.sasl_bind_s,
             dn,
             mechanism,
@@ -448,7 +462,7 @@ class SimpleLDAPObject:
             A design bug in the library prevents value from containing
             nul characters.
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.compare_ext, dn, attr, value, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -500,7 +514,7 @@ class SimpleLDAPObject:
             form returns the message id of the initiated request, and the
             result can be obtained from a subsequent call to result().
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.delete_ext, dn, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -539,7 +553,7 @@ class SimpleLDAPObject:
             ldap.extop.ExtendedResponse this class is used to return an
             object of this class instead of a raw BER value in respvalue.
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.extop,
             extreq.requestName,
             extreq.encodedRequestValue(),
@@ -588,7 +602,7 @@ class SimpleLDAPObject:
         """
         modify_ext(dn, modlist[,serverctrls=None[,clientctrls=None]]) -> int
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.modify_ext, dn, modlist, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -674,7 +688,7 @@ class SimpleLDAPObject:
         serverctrls: list[RequestControl] | None = None,
         clientctrls: list[RequestControl] | None = None,
     ) -> int:
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.passwd, user, oldpw, newpw, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls)
         )
 
@@ -722,7 +736,7 @@ class SimpleLDAPObject:
             This actually corresponds to the rename* routines in the
             LDAP-EXT C API library.
         """
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.rename,
             dn,
             newrdn,
@@ -908,7 +922,7 @@ class SimpleLDAPObject:
         """
         if filterstr is None:
             filterstr = '(objectClass=*)'
-        return self._ldap_call(  # type: ignore[no-any-return]
+        return self._ldap_call(
             self._l.search_ext,
             base,
             scope,
@@ -982,11 +996,11 @@ class SimpleLDAPObject:
         self,
         serverctrls: list[RequestControl] | None = None,
         clientctrls: list[RequestControl] | None = None,
-    ) -> int:
+    ) -> None:
         """
-        unbind() -> int
+        unbind() -> None
         unbind_s() -> None
-        unbind_ext() -> int
+        unbind_ext() -> None
         unbind_ext_s() -> None
             This call is used to unbind from the directory, terminate
             the current association, and free resources. Once called, the
@@ -997,29 +1011,27 @@ class SimpleLDAPObject:
             The unbind and unbind_s methods are identical, and are
             synchronous in nature
         """
-        res = self._ldap_call(self._l.unbind_ext, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls))
+        self._ldap_call(self._l.unbind_ext, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls))
         try:
             del self._l
         except AttributeError:
             pass
-        return res  # type: ignore[no-any-return]
 
     def unbind_ext_s(
         self,
         serverctrls: list[RequestControl] | None = None,
         clientctrls: list[RequestControl] | None = None,
     ) -> None:
-        msgid = self.unbind_ext(serverctrls, clientctrls)
-        if msgid is not None:
-            self.result3(msgid, all=1, timeout=self.timeout)
+        # libldap's unbind is synchronous, there is no result to wait for
+        self.unbind_ext(serverctrls, clientctrls)
         if __debug__ and self._trace_level >= 1:
             try:
                 self._trace_file.flush()
             except AttributeError:
                 pass
 
-    def unbind(self) -> int:
-        return self.unbind_ext(None, None)
+    def unbind(self) -> None:
+        self.unbind_ext(None, None)
 
     def unbind_s(self) -> None:
         return self.unbind_ext_s(None, None)
@@ -1028,8 +1040,8 @@ class SimpleLDAPObject:
         self,
         serverctrls: list[RequestControl] | None = None,
         clientctrls: list[RequestControl] | None = None,
-    ) -> str:
-        return self._ldap_call(self._l.whoami_s, serverctrls, clientctrls)  # type: ignore[no-any-return]
+    ) -> str | None:
+        return self._ldap_call(self._l.whoami_s, RequestControlTuples(serverctrls), RequestControlTuples(clientctrls))
 
     def get_option(self, option: int) -> Any:
         result = self._ldap_call(self._l.get_option, option)

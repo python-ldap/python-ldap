@@ -13,10 +13,12 @@ from typing import TYPE_CHECKING, Optional, Union
 from ldap.pkginfo import __version__  # noqa: F401
 
 
+# ParamSpec is only meant for annotations, import it from here under TYPE_CHECKING (it is
+# missing at runtime with Python 3.9, and deliberately left out of __all__)
 if sys.version_info >= (3, 10):  # workaround for mypy, which cannot distinguish between real imports in except clause
-    from typing import TypeAlias
+    from typing import ParamSpec as ParamSpec, TypeAlias  # noqa: PLC0414 (re-export)
 elif TYPE_CHECKING:
-    from typing_extensions import TypeAlias
+    from typing_extensions import ParamSpec as ParamSpec, TypeAlias  # noqa: PLC0414 (re-export)
 else:
     TypeAlias = object
 
