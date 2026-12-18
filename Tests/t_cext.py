@@ -243,11 +243,9 @@ class TestLdapCExtension(SlapdTestCase):
 
     def test_ldap_type(self):
         ldap_type = type(self._open_conn())
-        # Python 3.10+ versions use qualified class name
-        self.assertIn(
-            repr(ldap_type),
-            ["<class 'LDAP'>", "<class '_ldap.LDAP'>"],
-        )
+        self.assertIs(ldap_type, _ldap.LDAP)
+        self.assertEqual(ldap_type.__module__, 'ldap._ldap')
+        self.assertEqual(ldap_type.__qualname__, 'LDAP')
         with self.assertRaisesRegex(TypeError, "cannot create '.*LDAP' instances"):
             ldap_type()
 
@@ -778,6 +776,16 @@ class TestLdapCExtension(SlapdTestCase):
         l.set_option(_ldap.OPT_PROTOCOL_VERSION, _ldap.VERSION3)
         v = l.get_option(_ldap.OPT_PROTOCOL_VERSION)
         self.assertEqual(v, _ldap.VERSION3)
+
+        # Controls are exchanged as (oid, criticality, value) tuples, and
+        # the criticality comes back as a real bool
+        ctrls = [('1.2.3.4', True, b'value'), ('1.2.3.5', False, None)]
+        l.set_option(_ldap.OPT_SERVER_CONTROLS, ctrls)
+        v = l.get_option(_ldap.OPT_SERVER_CONTROLS)
+        self.assertEqual(v, ctrls)
+        self.assertIs(v[0][1], True)
+        self.assertIs(v[1][1], False)
+        l.set_option(_ldap.OPT_SERVER_CONTROLS, [])
 
         # Try setting options that will yield a known error.
         try:

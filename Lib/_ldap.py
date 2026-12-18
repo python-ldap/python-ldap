@@ -11,6 +11,10 @@ from ldap._ldap import (
     __author__,  # noqa: F401
     __license__,  # noqa: F401
     __version__,  # noqa: F401
+    # not in ldap._ldap.__all__ since the ldap package replaces them
+    get_option,  # noqa: F401
+    initialize,  # noqa: F401
+    set_option,  # noqa: F401
 )
 # _VENDOR_VERSION_RUNTIME is missing above, this is intentional as it never
 # existed in a released version, import it from ldap._ldap

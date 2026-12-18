@@ -1386,11 +1386,11 @@ and wait for and return with the server's result, or with
     :rfc:`2830` - Lightweight Directory Access Protocol (v3): Extension for Transport Layer Security
 
 
-.. py:method:: LDAPObject.unbind() -> int
+.. py:method:: LDAPObject.unbind() -> None
 
 .. py:method:: LDAPObject.unbind_s() -> None
 
-.. py:method:: LDAPObject.unbind_ext([, serverctrls=None [, clientctrls=None]]) -> int
+.. py:method:: LDAPObject.unbind_ext([, serverctrls=None [, clientctrls=None]]) -> None
 
 .. py:method:: LDAPObject.unbind_ext_s([, serverctrls=None [, clientctrls=None]]) -> None
 
@@ -1404,7 +1404,7 @@ and wait for and return with the server's result, or with
    These methods are all synchronous in nature.
 
 
-.. py:method:: LDAPObject.whoami_s() -> string
+.. py:method:: LDAPObject.whoami_s([serverctrls=None [, clientctrls=None]]) -> string
 
    This synchronous method implements the LDAP "Who Am I?"
    extended operation.

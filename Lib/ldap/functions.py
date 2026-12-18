@@ -24,7 +24,7 @@ import pprint
 import sys
 import time
 from calendar import timegm
-from typing import Any, BinaryIO, Callable, TextIO
+from typing import TYPE_CHECKING, Any, BinaryIO, Callable, TextIO, TypeVar
 
 import ldap
 from ldap import LDAPError, _ldap
@@ -36,13 +36,19 @@ if __debug__:
     # Tracing is only supported in debugging mode
     import traceback
 
+if TYPE_CHECKING:
+    from ldap._types import ParamSpec
+
+    _P = ParamSpec('_P')
+_R = TypeVar('_R')
+
 
 def _ldap_function_call(
     lock: ldap.LDAPLock | None,
-    func: Callable[..., Any],
-    *args: Any,
-    **kwargs: Any,
-) -> Any:
+    func: Callable[_P, _R],
+    *args: _P.args,
+    **kwargs: _P.kwargs,
+) -> _R:
     """
     Wrapper function which locks and logs calls to function
 
@@ -119,13 +125,13 @@ def get_option(option: int) -> Any:
     return _ldap_function_call(None, _ldap.get_option, option)
 
 
-def set_option(option: int, invalue: Any) -> int:
+def set_option(option: int, invalue: Any) -> None:
     """
     set_option(name, value)
 
     Set the value of an LDAP global option.
     """
-    return _ldap_function_call(None, _ldap.set_option, option, invalue)  # type: ignore
+    _ldap_function_call(None, _ldap.set_option, option, invalue)
 
 
 def escape_str(escape_func: Callable[[str], str], s: str, *args: str) -> str:

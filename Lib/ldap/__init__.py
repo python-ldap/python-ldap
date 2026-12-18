@@ -91,7 +91,7 @@ class LDAPLock:
 # Create module-wide lock for serializing all calls into underlying LDAP lib
 _ldap_module_lock = LDAPLock(desc='Module wide')
 
-from ldap.functions import escape_str, get_option, initialize, set_option, strf_secs, strp_secs  # noqa: E402, F401, I001
+from ldap.functions import *  # noqa: E402, I001
 from ldap.dn import explode_dn, explode_rdn  # noqa: E402, F401
 from ldap.ldapobject import NO_UNIQUE_ENTRY, LDAPBytesWarning  # noqa: E402, F401
 

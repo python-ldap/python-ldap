@@ -131,7 +131,7 @@ class SSSResponseControl(ResponseControl):
     def __init__(self, criticality: bool = False):
         ResponseControl.__init__(self, self.controlType, criticality)
 
-    def decodeControlValue(self, encodedControlValue: bytes) -> None:
+    def decodeControlValue(self, encodedControlValue: bytes | None) -> None:
         p, rest = decoder.decode(encodedControlValue, asn1Spec=SortResultType())
         assert not rest, 'all data could not be decoded'
         sort_result = p.getComponentByName('sortResult')

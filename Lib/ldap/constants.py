@@ -426,6 +426,10 @@ def render_pyi() -> str:  # pragma: no cover
         BEGIN,
         '# Regenerate with: python Lib/ldap/constants.py --pyi\n',
     ]
+    lines.append('__all__ = [\n')
+    # plain sort, which is what ruff's RUF022 (sorted __all__) expects
+    lines.extend(f"    '{name}',\n" for name in sorted(int_names + str_names + error_names))
+    lines.append(']\n\n')
     for name in sorted(int_names + str_names, key=str.casefold):
         typ = 'str' if name in str_names else 'int'
         lines.append(f'{name}: {typ}\n')

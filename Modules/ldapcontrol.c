@@ -174,8 +174,8 @@ LDAPControls_to_List(LDAPControl **ldcs)
     }
 
     for (i = 0; i < num_ctrls; i++) {
-        pyctrl = Py_BuildValue("sbO&", ldcs[i]->ldctl_oid, ldcs[i]->ldctl_iscritical, LDAPberval_to_object,
-                               &ldcs[i]->ldctl_value);
+        pyctrl = Py_BuildValue("sOO&", ldcs[i]->ldctl_oid, ldcs[i]->ldctl_iscritical ? Py_True : Py_False,
+                               LDAPberval_to_object, &ldcs[i]->ldctl_value);
         if (pyctrl == NULL) {
             Py_DECREF(res);
             return NULL;
